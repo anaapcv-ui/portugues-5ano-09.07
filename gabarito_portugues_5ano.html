@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gabarito Comentado — Unidade 5: As Regras do Jogo</title>
+<style>
+  :root{--vermelho:#e63946;--teal:#2a9d8f;--amarelo:#ffd166;--azul:#457b9d;--creme:#fff8f0;--escuro:#1d3557;--verde:#43aa8b;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Trebuchet MS','Segoe UI',sans-serif;background:var(--creme);color:var(--escuro);line-height:1.6;padding:16px;}
+  .wrap{max-width:820px;margin:0 auto;}
+  a.voltar{display:inline-block;text-decoration:none;color:var(--azul);font-weight:bold;margin-bottom:10px;}
+  header{background:linear-gradient(135deg,var(--verde),var(--teal));color:#fff;border-radius:22px;padding:22px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.12);}
+  header .m{font-size:2.6em;}
+  header h1{font-size:1.45em;}
+  h2.sec{color:var(--vermelho);margin:24px 0 12px;font-size:1.25em;}
+  /* tabela rápida */
+  .tabela{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+  @media(min-width:520px){.tabela{grid-template-columns:repeat(5,1fr);}}
+  .cel{background:#fff;border-radius:12px;padding:8px 4px;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.06);font-weight:bold;font-size:.9em;}
+  .cel .n{display:block;color:#999;font-size:.8em;}
+  .cel .l{display:inline-block;margin-top:2px;background:var(--teal);color:#fff;border-radius:8px;padding:2px 8px;}
+  .item{background:#fff;border-radius:16px;padding:16px 18px;margin:12px 0;box-shadow:0 4px 12px rgba(0,0,0,.06);border-left:8px solid var(--verde);}
+  .item .cab{font-weight:bold;color:var(--vermelho);margin-bottom:4px;}
+  .item .resp{background:#d8f5e3;color:#1b6b46;display:inline-block;padding:3px 12px;border-radius:20px;font-weight:bold;margin:6px 0;}
+  .item .exp{margin-top:4px;}
+  .tag{display:inline-block;font-size:.75em;background:var(--amarelo);color:var(--escuro);border-radius:8px;padding:2px 8px;margin-left:6px;vertical-align:middle;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="voltar" href="index.html">⬅ Voltar ao início</a>
+  <header>
+    <div class="m">🦉✅</div>
+    <h1>Gabarito Comentado</h1>
+    <p>Confira suas respostas e entenda cada uma!</p>
+  </header>
+
+  <h2 class="sec">⚡ Tabela rápida de respostas</h2>
+  <div class="tabela" id="tabela"></div>
+
+  <h2 class="sec">🔍 Comentário de cada questão</h2>
+  <div id="lista"></div>
+</div>
+
+<script>
+const GAB = [
+ {a:"B",tag:"Adjetivo",e:"<b>Peludo</b> descreve como é o cachorro — é o adjetivo. As outras opções trazem verbos (correu, dormiu, latiu)."},
+ {a:"C",tag:"Gênero e número",e:"\"Meninas\" é feminino e plural; o adjetivo \"estudiosas\" combina com ele: feminino plural."},
+ {a:"A",tag:"Locução adjetiva",e:"\"Da chuva\" = <b>pluvial</b>. É a locução adjetiva que equivale ao adjetivo."},
+ {a:"B",tag:"Adjetivo pátrio",e:"Quem nasce em Minas Gerais é <b>mineiro</b>. Paulista (SP), baiano (BA), gaúcho (RS)."},
+ {a:"B",tag:"Locução adjetiva",e:"\"De mãe\" = <b>materno</b>. (De pai = paterno.)"},
+ {a:"C",tag:"Grau",e:"\"Mais interessante do que\" compara dois livros mostrando vantagem: comparativo de <b>superioridade</b>."},
+ {a:"C",tag:"Grau",e:"\"Alt<b>íssimo</b>\" usa a terminação -íssimo: grau superlativo. As demais são comparativos."},
+ {a:"D",tag:"Grau",e:"\"Tão... quanto\" mostra igualdade entre dois seres. (Muito e -íssimo são superlativo.)"},
+ {a:"B",tag:"Grau",e:"\"<b>Menos</b> veloz <b>do que</b>\" = comparativo de inferioridade."},
+ {a:"C",tag:"Parônimos",e:"Palavras parecidas na grafia/som com sentidos diferentes são <b>parônimos</b>."},
+ {a:"B",tag:"Parônimos",e:"Comprimento = tamanho/extensão. \"O comprimento da estrada é grande\" está certo. As outras confundem com cumprimento."},
+ {a:"C",tag:"Parônimos",e:"Cumprir uma tarefa = <b>cumpre</b> (com U). Comprida é tamanho; comprimenta não existe assim."},
+ {a:"B",tag:"Parônimos",e:"<b>Calda</b> é molho/líquido (calda de chocolate). O rabo do animal é <i>cauda</i> (com U)."},
+ {a:"C",tag:"Regulamento",e:"O <b>regulamento</b> estabelece normas para a convivência de um grupo."},
+ {a:"D",tag:"Regulamento",e:"Rimas e versos são de poemas. O regulamento NÃO usa isso — ele é formal e objetivo."},
+ {a:"B",tag:"Regulamento",e:"\"Art. 1º...\" com artigos numerados e regras é típico de um <b>regulamento</b>."},
+ {a:"A",tag:"Adjetivo pátrio",e:"<b>Paulista</b> indica origem (de São Paulo) — é adjetivo pátrio. Esperto, nova e quente são adjetivos comuns."},
+ {a:"B",tag:"Adjetivo",e:"Os adjetivos são <b>quente</b> (o sol) e <b>deserta</b> (a praia). \"Iluminava\" é verbo."},
+ {a:"B",tag:"Locução adjetiva",e:"\"De cidade\" = <b>urbano</b>. (Do campo = rural.)"},
+ {a:"B",tag:"Grau",e:"\"O mais alto\" destaca um entre todos da família: grau <b>superlativo</b>."},
+ {a:"C",tag:"Parônimos",e:"<b>Tráfico</b> (comércio ilegal) e <b>tráfego</b> (trânsito) são parônimos. Os outros pares são sinônimos ou antônimos."},
+ {a:"B",tag:"Parônimos",e:"Aqui é uma saudação/elogio: <b>cumprimento</b> (com U). Comprimento seria tamanho."},
+ {a:"B",tag:"Gênero e número",e:"O adjetivo \"bravo\" foi para o plural (\"bravos\") para combinar com \"cachorros\". O significado continua o mesmo."},
+ {a:"C",tag:"Grau",e:"\"<b>Mais</b> rápido <b>do que</b> Ana\" = comparativo de superioridade."},
+ {a:"C",tag:"Regulamento",e:"O regulamento tem importância <b>coletiva</b> e organiza a convivência de todo o grupo."}
+];
+
+const letras=['A','B','C','D'];
+const tab=document.getElementById('tabela');
+GAB.forEach((g,i)=>{
+  const c=document.createElement('div');c.className='cel';
+  c.innerHTML='<span class="n">'+(i+1)+'</span><span class="l">'+g.a+'</span>';
+  tab.appendChild(c);
+});
+const lista=document.getElementById('lista');
+GAB.forEach((g,i)=>{
+  const d=document.createElement('div');d.className='item';
+  d.innerHTML='<div class="cab">Questão '+(i+1)+' <span class="tag">'+g.tag+'</span></div>'+
+              '<span class="resp">Resposta certa: '+g.a+'</span>'+
+              '<div class="exp">'+g.e+'</div>';
+  lista.appendChild(d);
+});
+</script>
+</body>
+</html>

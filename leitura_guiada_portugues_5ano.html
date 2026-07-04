@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leitura Guiada — Unidade 5: As Regras do Jogo</title>
+<style>
+  :root{
+    --vermelho:#e63946; --teal:#2a9d8f; --amarelo:#ffd166;
+    --azul:#457b9d; --creme:#fff8f0; --escuro:#1d3557; --verde:#43aa8b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Trebuchet MS','Segoe UI',sans-serif;background:var(--creme);color:var(--escuro);line-height:1.65;padding:16px;}
+  .wrap{max-width:820px;margin:0 auto;}
+  a.voltar{display:inline-block;text-decoration:none;color:var(--azul);font-weight:bold;margin-bottom:10px;}
+  header{background:linear-gradient(135deg,var(--vermelho),#f3722c);color:#fff;border-radius:22px;padding:22px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.12);}
+  header h1{font-size:1.5em;}
+  header .m{font-size:2.6em;}
+  /* barra fixa de progresso */
+  .painel{position:sticky;top:0;z-index:50;background:var(--creme);padding:10px 0 6px;margin-top:12px;}
+  .barra-ext{background:#eadfce;border-radius:20px;height:22px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.1);}
+  .barra-int{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--verde));transition:width .5s;border-radius:20px;}
+  .placar{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-weight:bold;font-size:.95em;}
+  .estrelas{color:var(--amarelo);letter-spacing:2px;font-size:1.2em;}
+  .bloco{background:#fff;border-radius:20px;margin:16px 0;box-shadow:0 4px 14px rgba(0,0,0,.07);overflow:hidden;border-left:10px solid var(--teal);}
+  .bloco.b2{border-color:var(--azul);}
+  .bloco.b3{border-color:var(--amarelo);}
+  .bloco.b4{border-color:var(--vermelho);}
+  .bloco.b5{border-color:var(--verde);}
+  .cabeca{padding:16px 20px;cursor:pointer;display:flex;align-items:center;gap:12px;user-select:none;background:#fff;}
+  .cabeca:hover{background:#fdf7ee;}
+  .cabeca .ico{font-size:1.8em;}
+  .cabeca h2{font-size:1.15em;flex:1;}
+  .cabeca .toggle{font-size:1.4em;color:var(--teal);transition:transform .3s;}
+  .bloco.aberto .toggle{transform:rotate(90deg);}
+  .corpo{max-height:0;overflow:hidden;transition:max-height .5s ease;}
+  .bloco.aberto .corpo{max-height:6000px;}
+  .corpo-in{padding:4px 20px 20px;}
+  .corpo p{margin:10px 0;}
+  .ex{background:#f4f9f8;border-radius:12px;padding:10px 14px;margin:10px 0;font-style:italic;border-left:4px solid var(--teal);}
+  .caixa{background:linear-gradient(135deg,#fff3d6,#ffe9b8);border:3px dashed var(--vermelho);border-radius:16px;padding:14px 18px;margin:16px 0;}
+  .caixa h3{color:var(--vermelho);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+  .caixa ul{margin-left:18px;}
+  .caixa li{margin:6px 0;}
+  .quiz{background:#eef6f9;border-radius:16px;padding:14px 18px;margin:16px 0;}
+  .quiz h4{color:var(--azul);margin-bottom:10px;}
+  .pergunta{margin-bottom:16px;}
+  .pergunta p.enunciado{font-weight:bold;margin-bottom:8px;}
+  .opcao{display:block;background:#fff;border:2px solid #dbe7ec;border-radius:12px;padding:10px 14px;margin:6px 0;cursor:pointer;transition:.15s;}
+  .opcao:hover{border-color:var(--azul);}
+  .opcao.certo{background:#d8f5e3;border-color:var(--verde);font-weight:bold;}
+  .opcao.errado{background:#ffe0e0;border-color:var(--vermelho);}
+  .opcao.trava{pointer-events:none;opacity:.85;}
+  .feedback{margin-top:8px;padding:10px 14px;border-radius:12px;font-weight:bold;display:none;}
+  .feedback.ok{background:#d8f5e3;color:#1b6b46;display:block;}
+  .feedback.nao{background:#ffe0e0;color:#a41d2b;display:block;}
+  .final{background:linear-gradient(135deg,var(--verde),var(--teal));color:#fff;border-radius:22px;padding:26px;text-align:center;margin:24px 0;display:none;}
+  .final.show{display:block;animation:pop .5s;}
+  @keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
+  .final h2{font-size:1.6em;margin-bottom:8px;}
+  .btn{display:inline-block;background:var(--vermelho);color:#fff;text-decoration:none;padding:12px 22px;border-radius:30px;font-weight:bold;margin-top:12px;box-shadow:0 4px 0 rgba(0,0,0,.15);}
+  .btn.branco{background:#fff;color:var(--teal);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="voltar" href="index.html">⬅ Voltar ao início</a>
+  <header>
+    <div class="m">🦉📖</div>
+    <h1>Leitura Guiada — As Regras do Jogo</h1>
+    <p>Vamos aprender junto com a Duda, bloco por bloco!</p>
+  </header>
+
+  <div class="painel">
+    <div class="barra-ext"><div class="barra-int" id="barra"></div></div>
+    <div class="placar">
+      <span id="progtxt">0 de 17 perguntas</span>
+      <span class="estrelas" id="estrelas">☆☆☆☆☆</span>
+    </div>
+  </div>
+
+  <!-- BLOCO 1 -->
+  <div class="bloco b1" id="bloco1">
+    <div class="cabeca" onclick="toggle('bloco1')">
+      <span class="ico">🏷️</span>
+      <h2>Bloco 1 — Adjetivo, Locução Adjetiva e Adjetivo Pátrio</h2>
+      <span class="toggle">▶</span>
+    </div>
+    <div class="corpo"><div class="corpo-in">
+      <p>Todo dia você descreve coisas: “um dia <b>ensolarado</b>”, “um cachorro <b>peludo</b>”, “uma prova <b>fácil</b>”. Essas palavras que dizem <b>como é</b> alguma coisa são os <b>adjetivos</b>.</p>
+      <p>O adjetivo sempre acompanha um <b>substantivo</b> (nome de coisas, pessoas, lugares) e combina com ele em <b>gênero</b> (masculino/feminino) e <b>número</b> (singular/plural):</p>
+      <div class="ex">casa <b>velha</b> → apartamento <b>velho</b> &nbsp;•&nbsp; menino <b>esperto</b> → meninos <b>espertos</b></div>
+      <p>Os adjetivos podem indicar coisas <b>positivas</b> (bonito, corajoso, gentil) ou <b>negativas</b> (feio, medroso, chato).</p>
+      <p>Às vezes, em vez de uma só palavra, usamos um <b>grupo de palavras</b> para descrever. Esse grupo é a <b>locução adjetiva</b> — geralmente uma preposição (de, do, da) + um substantivo:</p>
+      <div class="ex">raios <b>de sol</b> = raios <b>solares</b> &nbsp;•&nbsp; amor <b>de pai</b> = amor <b>paterno</b> &nbsp;•&nbsp; animais <b>da selva</b> = animais <b>silvestres</b></div>
+      <p>E existe um adjetivo especial que diz o <b>lugar de origem</b> de alguém ou algo: é o <b>adjetivo pátrio</b> (também chamado gentílico):</p>
+      <div class="ex">Quem nasce no Brasil é <b>brasileiro</b> • no Rio de Janeiro é <b>carioca</b> • em São Paulo (cidade) é <b>paulistano</b> • no Amazonas é <b>amazonense</b>.</div>
+
+      <div class="caixa">
+        <h3>💡 Palavras importantes</h3>
+        <ul>
+          <li><b>Adjetivo:</b> palavra que caracteriza (descreve) o substantivo.</li>
+          <li><b>Gênero e número:</b> o adjetivo combina em masculino/feminino e singular/plural com o substantivo.</li>
+          <li><b>Locução adjetiva:</b> grupo de palavras que equivale a um adjetivo (de sol = solar).</li>
+          <li><b>Adjetivo pátrio (gentílico):</b> indica o lugar de origem (brasileiro, carioca).</li>
+        </ul>
+      </div>
+
+      <div class="quiz">
+        <h4>🎯 Hora de fixar (3 perguntas)</h4>
+        <div class="pergunta">
+          <p class="enunciado">1) Na frase “A <b>menina</b> é muito <b>corajosa</b>”, o adjetivo é:</p>
+          <div class="opcao" data-c="0">menina</div>
+          <div class="opcao" data-c="1">corajosa</div>
+          <div class="opcao" data-c="0">é</div>
+          <div class="feedback">Isso! <b>Corajosa</b> caracteriza a menina — é o adjetivo. “Menina” é o substantivo.</div>
+        </div>
+        <div class="pergunta">
+          <p class="enunciado">2) A locução adjetiva “time <b>da cidade</b>” pode ser trocada pelo adjetivo:</p>
+          <div class="opcao" data-c="1">urbano</div>
+          <div class="opcao" data-c="0">canino</div>
+          <div class="opcao" data-c="0">angelical</div>
+          <div class="feedback">Certo! “Da cidade” = <b>urbano</b>. (De cachorro = canino; de anjo = angelical.)</div>
+        </div>
+        <div class="pergunta">
+          <p class="enunciado">3) Qual palavra é um adjetivo pátrio (indica lugar de origem)?</p>
+          <div class="opcao" data-c="0">simpático</div>
+          <div class="opcao" data-c="1">brasileiro</div>
+          <div class="opcao" data-c="0">gigante</div>
+          <div class="feedback">Exato! <b>Brasileiro</b> diz de onde a pessoa é. Simpático e gigante são adjetivos comuns.</div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- BLOCO 2 -->
+  <div class="bloco b2" id="bloco2">
+    <div class="cabeca" onclick="toggle('bloco2')">
+      <span class="ico">📊</span>
+      <h2>Bloco 2 — Grau Comparativo e Grau Superlativo</h2>
+      <span class="toggle">▶</span>
+    </div>
+    <div class="corpo"><div class="corpo-in">
+      <p>Além de variar em gênero e número, o adjetivo pode variar em <b>grau</b>. O grau mostra a <b>intensidade</b> da característica ou serve para <b>comparar</b>.</p>
+      <p><b>🔵 Grau comparativo</b> — compara uma característica entre <b>dois</b> seres ou grupos. Usa palavras comparativas:</p>
+      <div class="ex">
+        Superioridade: A girafa é <b>mais alta do que</b> o cavalo.<br>
+        Igualdade: O João é <b>tão alto quanto</b> o Pedro.<br>
+        Inferioridade: O gato é <b>menos alto do que</b> o cachorro.
+      </div>
+      <p><b>🟡 Grau superlativo</b> — <b>eleva a intensidade</b> do adjetivo, dando destaque. Pode ser feito de três jeitos:</p>
+      <div class="ex">
+        Com palavra de apoio: A maçã é <b>muito</b> / <b>bastante</b> saborosa.<br>
+        Com a terminação -íssimo: A maçã é <b>saborosíssima</b>.<br>
+        Com “o(a) mais / menos”: Esta é <b>a mais</b> saborosa de todas.
+      </div>
+      <p>👉 A grande diferença: o <b>comparativo</b> relaciona um ao outro; o <b>superlativo</b> destaca um <b>entre todos</b>.</p>
+
+      <div class="caixa">
+        <h3>💡 Palavras importantes</h3>
+        <ul>
+          <li><b>Grau:</b> variação do adjetivo que mostra intensidade ou comparação.</li>
+          <li><b>Comparativo:</b> compara 2 seres — <i>mais... do que, menos... do que, tão... quanto</i>.</li>
+          <li><b>Superlativo:</b> dá destaque — <i>muito/bastante, terminação -íssimo, o(a) mais/menos</i>.</li>
+        </ul>
+      </div>
+
+      <div class="quiz">
+        <h4>🎯 Hora de fixar (3 perguntas)</h4>
+        <div class="pergunta">
+          <p class="enunciado">1) “O elefante é <b>mais pesado do que</b> o leão.” Esse adjetivo está no grau:</p>
+          <div class="opcao" data-c="1">comparativo de superioridade</div>
+          <div class="opcao" data-c="0">superlativo</div>
+          <div class="opcao" data-c="0">comparativo de igualdade</div>
+          <div class="feedback">Isso! “Mais pesado do que” compara dois animais mostrando que um vence — superioridade.</div>
+        </div>
+        <div class="pergunta">
+          <p class="enunciado">2) Qual frase tem um adjetivo no grau <b>superlativo</b>?</p>
+          <div class="opcao" data-c="0">A Ana é tão rápida quanto a Bia.</div>
+          <div class="opcao" data-c="1">Esse bolo é gostosíssimo!</div>
+          <div class="opcao" data-c="0">O sofá é menos macio que a cama.</div>
+          <div class="feedback">Certo! “Gostos<b>íssimo</b>” dá o máximo de destaque — é superlativo.</div>
+        </div>
+        <div class="pergunta">
+          <p class="enunciado">3) Para dizer que dois amigos têm a MESMA altura, usamos:</p>
+          <div class="opcao" data-c="0">mais alto do que</div>
+          <div class="opcao" data-c="1">tão alto quanto</div>
+          <div class="opcao" data-c="0">altíssimo</div>
+          <div class="feedback">Exato! “Tão... quanto” mostra igualdade entre os dois.</div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- BLOCO 3 -->
+  <div class="bloco b3" id="bloco3">
+    <div class="cabeca" onclick="toggle('bloco3')">
+      <span class="ico">🔤</span>
+      <h2>Bloco 3 — Parônimos</h2>
+      <span class="toggle">▶</span>
+    </div>
+    <div class="corpo"><div class="corpo-in">
+      <p>Existem palavras que são <b>quase iguais</b> na escrita e no som, mas têm <b>significados diferentes</b>. Elas são os <b>parônimos</b>. É preciso ficar esperto para não trocar uma pela outra!</p>
+      <p>O par mais famoso da unidade é <b>comprimento</b> × <b>cumprimento</b>:</p>
+      <div class="ex">
+        <b>Comprido / comprimento</b> = ideia de <b>tamanho</b>, extensão.<br>
+        → O <b>comprimento</b> da sala é de 12 metros. O cabelo dela é <b>comprido</b>.
+      </div>
+      <div class="ex">
+        <b>Cumprido / cumprimento</b> = cumprir uma tarefa/lei <b>ou</b> saudar alguém.<br>
+        → Ele <b>cumpriu</b> todas as regras. Recebi os <b>cumprimentos</b> do professor (um “bom dia”, um elogio).
+      </div>
+      <p>Outros parônimos que aparecem na unidade:</p>
+      <div class="ex">
+        <b>descrição</b> (ato de descrever) × <b>discrição</b> (ser discreto)<br>
+        <b>tráfico</b> (comércio ilegal) × <b>tráfego</b> (trânsito)<br>
+        <b>cerrar</b> (fechar) × <b>serrar</b> (cortar)<br>
+        <b>calda</b> (líquido, molho) × <b>cauda</b> (rabo do animal)<br>
+        <b>alto</b> (elevado) × <b>auto</b> (ato público, peça de teatro)
+      </div>
+
+      <div class="caixa">
+        <h3>💡 Palavras importantes</h3>
+        <ul>
+          <li><b>Parônimos:</b> palavras parecidas na grafia e na pronúncia, mas com sentidos diferentes.</li>
+          <li><b>Comprimento</b> = tamanho. &nbsp; <b>Cumprimento</b> = cumprir algo ou saudar.</li>
+          <li>Truque da Duda: <b>Cu</b>mprimento tem “cu” de <b>Cu</b>mprir e de <b>Cu</b>mprimentar. 😉</li>
+        </ul>
+      </div>
+
+      <div class="quiz">
+        <h4>🎯 Hora de fixar (3 perguntas)</h4>
+        <div class="pergunta">
+          <p class="enunciado">1) “O ______ do véu da noiva ia do altar até a porta.” A palavra certa é:</p>
+          <div class="opcao" data-c="1">comprimento</div>
+          <div class="opcao" data-c="0">cumprimento</div>
+          <div class="feedback">Isso! Aqui a ideia é de <b>tamanho</b>: comprimento (com O).</div>
+        </div>
+        <div class="pergunta">
+          <p class="enunciado">2) O que são parônimos?</p>
+          <div class="opcao" data-c="0">Palavras com o mesmo significado.</div>
+          <div class="opcao" data-c="1">Palavras parecidas na escrita, mas com significados diferentes.</div>
+          <div class="opcao" data-c="0">Palavras que rimam.</div>
+          <div class="feedback">Certo! São parecidas na grafia/som, porém com sentidos diferentes.</div>
+        </div>
+        <div class="pergunta">
+          <p class="enunciado">3) “O gato mexeu o rabo” — o rabo do animal é a:</p>
+          <div class="opcao" data-c="1">cauda</div>
+          <div class="opcao" data-c="0">calda</div>
+          <div class="feedback">Exato! <b>Cauda</b> é o rabo. <b>Calda</b> é molho/líquido (calda de chocolate).</div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- BLOCO 4 -->
+  <div class="bloco b4" id="bloco4">
+    <div class="cabeca" onclick="toggle('bloco4')">
+      <span class="ico">📜</span>
+      <h2>Bloco 4 — Gênero Textual: Regulamento</h2>
+      <span class="toggle">▶</span>
+    </div>
+    <div class="corpo"><div class="corpo-in">
+      <p>Você já reparou que todo jogo, clube, escola ou campeonato tem <b>regras</b>? Essas regras costumam vir escritas num tipo de texto chamado <b>regulamento</b>.</p>
+      <p>O <b>regulamento</b> é o texto que <b>estabelece normas</b> (regras) para a boa convivência em grupo. Ele diz o que se <b>pode</b> e o que se <b>deve</b> fazer — os direitos e os deveres.</p>
+      <div class="ex">
+        Exemplo (regulamento da escola):<br>
+        <b>São deveres do estudante:</b> respeitar colegas e professores; frequentar as aulas no horário; zelar pelo patrimônio da escola...
+      </div>
+      <p>Em regulamentos mais formais, como o de um campeonato de futebol, as regras aparecem em <b>artigos numerados</b>:</p>
+      <div class="ex">Art. 1º — O campeonato será disputado por 16 clubes...<br>Art. 2º — A Federação é a responsável pela competição...</div>
+
+      <div class="caixa">
+        <h3>💡 Características do regulamento (decore!)</h3>
+        <ul>
+          <li>Estabelece <b>normas</b> para a boa convivência social.</li>
+          <li>Usa a <b>3ª pessoa</b> (fala de forma geral, não “eu”).</li>
+          <li>Linguagem <b>formal, mas objetiva</b>, para todos entenderem.</li>
+          <li>Uso frequente de <b>verbos</b> e de <b>numeração</b> dos parágrafos/artigos (Art. 1º, Art. 2º...).</li>
+          <li>É de importância <b>coletiva</b> (vale para um grupo, não é como um diário).</li>
+        </ul>
+      </div>
+
+      <div class="quiz">
+        <h4>🎯 Hora de fixar (3 perguntas)</h4>
+        <div class="pergunta">
+          <p class="enunciado">1) Para que serve principalmente um regulamento?</p>
+          <div class="opcao" data-c="0">Para contar uma história de aventura.</div>
+          <div class="opcao" data-c="1">Para estabelecer normas de boa convivência.</div>
+          <div class="opcao" data-c="0">Para vender um produto.</div>
+          <div class="feedback">Isso! O regulamento organiza as regras de um grupo.</div>
+        </div>
+        <div class="pergunta">
+          <p class="enunciado">2) Uma marca típica de um regulamento formal é:</p>
+          <div class="opcao" data-c="1">artigos e parágrafos numerados (Art. 1º, Art. 2º...)</div>
+          <div class="opcao" data-c="0">rimas e versos</div>
+          <div class="opcao" data-c="0">linguagem cheia de gírias</div>
+          <div class="feedback">Certo! A numeração dos artigos é bem característica desse gênero.</div>
+        </div>
+        <div class="pergunta">
+          <p class="enunciado">3) O regulamento é um texto de importância:</p>
+          <div class="opcao" data-c="0">individual, como um diário secreto</div>
+          <div class="opcao" data-c="1">coletiva, pois vale para todo um grupo</div>
+          <div class="opcao" data-c="0">nenhuma, é só enfeite</div>
+          <div class="feedback">Exato! Ele serve para toda uma comunidade seguir as mesmas regras.</div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- BLOCO 5 - REVISÃO GERAL -->
+  <div class="bloco b5" id="bloco5">
+    <div class="cabeca" onclick="toggle('bloco5')">
+      <span class="ico">🏆</span>
+      <h2>Bloco 5 — Revisão Geral (mistura tudo!)</h2>
+      <span class="toggle">▶</span>
+    </div>
+    <div class="corpo"><div class="corpo-in">
+      <p>Agora a Duda vai misturar todos os temas. Se você acertar essas, está pronto(a) para a prova! 🦉</p>
+      <div class="quiz">
+        <div class="pergunta">
+          <p class="enunciado">1) “Um jogo <b>divertidíssimo</b>” — o adjetivo está no grau:</p>
+          <div class="opcao" data-c="0">comparativo</div>
+          <div class="opcao" data-c="1">superlativo</div>
+          <div class="opcao" data-c="0">pátrio</div>
+          <div class="feedback">✔ Terminação -íssimo = superlativo (máximo destaque).</div>
+        </div>
+        <div class="pergunta">
+          <p class="enunciado">2) A locução adjetiva “leite <b>de vaca</b>” corresponde ao adjetivo:</p>
+          <div class="opcao" data-c="0">canino</div>
+          <div class="opcao" data-c="1">bovino</div>
+          <div class="opcao" data-c="0">suíno</div>
+          <div class="feedback">✔ De vaca/boi = bovino. (Cachorro = canino; porco = suíno.)</div>
+        </div>
+        <div class="pergunta">
+          <p class="enunciado">3) “Ele ______ todas as regras do jogo.” Complete corretamente:</p>
+          <div class="opcao" data-c="1">cumpriu</div>
+          <div class="opcao" data-c="0">compriu</div>
+          <div class="feedback">✔ Cumprir uma regra = <b>cumpriu</b> (ideia de obrigação cumprida).</div>
+        </div>
+        <div class="pergunta">
+          <p class="enunciado">4) Qual das opções é uma característica do gênero regulamento?</p>
+          <div class="opcao" data-c="0">Usa a 1ª pessoa e conta segredos.</div>
+          <div class="opcao" data-c="1">Usa a 3ª pessoa e linguagem formal e objetiva.</div>
+          <div class="opcao" data-c="0">É cheio de emoções e sentimentos do autor.</div>
+          <div class="feedback">✔ 3ª pessoa + linguagem formal e objetiva = regulamento.</div>
+        </div>
+        <div class="pergunta">
+          <p class="enunciado">5) Em “Este caminho é <b>menos longo do que</b> o outro”, temos comparativo de:</p>
+          <div class="opcao" data-c="1">inferioridade</div>
+          <div class="opcao" data-c="0">superioridade</div>
+          <div class="opcao" data-c="0">igualdade</div>
+          <div class="feedback">✔ “Menos... do que” mostra inferioridade.</div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="final" id="final">
+    <h2>🎉 Parabéns! Você terminou a Leitura Guiada!</h2>
+    <p id="finaltxt"></p>
+    <p style="margin-top:10px">Agora bora revisar de um jeito rapidinho no Resumo Final!</p>
+    <a class="btn branco" href="resumo_portugues_5ano.html">📚 Ir para o Resumo Final ➜</a>
+  </div>
+
+</div>
+
+<script>
+  const TOTAL = 17; // total de perguntas em todos os blocos
+  let acertos = 0, respondidas = 0;
+
+  function toggle(id){
+    document.getElementById(id).classList.toggle('aberto');
+  }
+
+  document.querySelectorAll('.pergunta').forEach(p=>{
+    const opcoes = p.querySelectorAll('.opcao');
+    const fb = p.querySelector('.feedback');
+    opcoes.forEach(o=>{
+      o.addEventListener('click',()=>{
+        if(p.dataset.feito) return;
+        p.dataset.feito = "1";
+        respondidas++;
+        const certa = o.dataset.c === "1";
+        if(certa){ o.classList.add('certo'); acertos++; fb.classList.add('ok'); fb.textContent = "✅ " + fb.textContent; }
+        else{
+          o.classList.add('errado');
+          opcoes.forEach(x=>{ if(x.dataset.c==="1") x.classList.add('certo'); });
+          fb.classList.add('nao');
+          fb.textContent = "❌ Ops! " + fb.textContent;
+        }
+        opcoes.forEach(x=>x.classList.add('trava'));
+        atualiza();
+      });
+    });
+  });
+
+  function atualiza(){
+    const pct = Math.round((respondidas/TOTAL)*100);
+    document.getElementById('barra').style.width = pct + "%";
+    document.getElementById('progtxt').textContent = respondidas + " de " + TOTAL + " perguntas";
+    const nEst = Math.round((acertos/TOTAL)*5);
+    document.getElementById('estrelas').textContent = "★".repeat(nEst) + "☆".repeat(5-nEst);
+    if(respondidas >= TOTAL){
+      const f = document.getElementById('final');
+      f.classList.add('show');
+      let msg = "Você acertou " + acertos + " de " + TOTAL + " perguntas! ";
+      if(acertos >= TOTAL-2) msg += "Você é craque nas regras do jogo! 🏆";
+      else if(acertos >= TOTAL/2) msg += "Muito bem! Revise os blocos com ❌ e você fica fera! 💪";
+      else msg += "Vale a pena reler os blocos com calma. Você consegue! 🦉";
+      document.getElementById('finaltxt').textContent = msg;
+      f.scrollIntoView({behavior:'smooth'});
+    }
+  }
+  // abre o primeiro bloco automaticamente
+  document.getElementById('bloco1').classList.add('aberto');
+</script>
+</body>
+</html>

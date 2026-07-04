@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verdadeiro ou Falso — Unidade 5: As Regras do Jogo</title>
+<style>
+  :root{--vermelho:#e63946;--teal:#2a9d8f;--amarelo:#ffd166;--azul:#457b9d;--creme:#fff8f0;--escuro:#1d3557;--verde:#43aa8b;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Trebuchet MS','Segoe UI',sans-serif;background:var(--creme);color:var(--escuro);line-height:1.6;padding:16px;}
+  .wrap{max-width:720px;margin:0 auto;}
+  a.voltar{display:inline-block;text-decoration:none;color:var(--azul);font-weight:bold;margin-bottom:10px;}
+  header{background:linear-gradient(135deg,var(--amarelo),#f8961e);color:var(--escuro);border-radius:22px;padding:22px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.12);}
+  header .m{font-size:2.8em;}
+  header h1{font-size:1.5em;}
+  .topo{display:flex;justify-content:space-between;align-items:center;margin:14px 0;font-weight:bold;}
+  .barra-ext{background:#eadfce;border-radius:20px;height:16px;flex:1;margin:0 12px;overflow:hidden;}
+  .barra-int{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--verde));transition:width .4s;}
+  .card{background:#fff;border-radius:22px;padding:26px 22px;box-shadow:0 6px 18px rgba(0,0,0,.08);text-align:center;min-height:180px;display:flex;flex-direction:column;justify-content:center;}
+  .frase{font-size:1.3em;font-weight:bold;margin-bottom:8px;}
+  .botoes{display:flex;gap:14px;justify-content:center;margin-top:20px;}
+  .bt{border:none;font-size:1.15em;font-weight:bold;padding:16px 30px;border-radius:40px;cursor:pointer;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .1s;}
+  .bt:active{transform:translateY(3px);}
+  .bt.v{background:var(--verde);}
+  .bt.f{background:var(--vermelho);}
+  .feedback{margin-top:18px;border-radius:16px;padding:16px;font-weight:bold;display:none;}
+  .feedback.ok{background:#d8f5e3;color:#1b6b46;display:block;}
+  .feedback.nao{background:#ffe0e0;color:#a41d2b;display:block;}
+  .prox{margin-top:16px;background:var(--azul);color:#fff;border:none;padding:12px 26px;border-radius:30px;font-size:1.05em;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18);display:none;}
+  .resultado{display:none;text-align:center;background:linear-gradient(135deg,var(--teal),var(--verde));color:#fff;border-radius:22px;padding:30px 22px;box-shadow:0 6px 0 rgba(0,0,0,.12);}
+  .resultado.show{display:block;animation:pop .5s;}
+  @keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+  .resultado h2{font-size:1.7em;}
+  .estrelas-big{font-size:2.4em;color:var(--amarelo);margin:10px 0;letter-spacing:4px;}
+  .pct{font-size:1.3em;font-weight:bold;}
+  .btn{display:inline-block;background:#fff;color:var(--teal);border:none;text-decoration:none;padding:14px 26px;border-radius:30px;font-weight:bold;font-size:1.05em;margin:8px 6px 0;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15);}
+  .btn.vermelho{background:var(--vermelho);color:#fff;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="voltar" href="index.html">⬅ Voltar ao início</a>
+  <header>
+    <div class="m">🦉🎲</div>
+    <h1>Verdadeiro ou Falso</h1>
+    <p>12 frases sorteadas. Será que você conhece as regras do jogo?</p>
+  </header>
+
+  <div id="jogo">
+    <div class="topo">
+      <span id="contador">1 / 12</span>
+      <div class="barra-ext"><div class="barra-int" id="barra"></div></div>
+      <span id="pontos">⭐ 0</span>
+    </div>
+    <div class="card">
+      <div class="frase" id="frase">...</div>
+      <div class="botoes">
+        <button class="bt v" onclick="responder(true)">✔ Verdadeiro</button>
+        <button class="bt f" onclick="responder(false)">✗ Falso</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <button class="prox" id="prox" onclick="proxima()">Próxima ➜</button>
+    </div>
+  </div>
+
+  <div class="resultado" id="resultado">
+    <h2 id="res-titulo">🎉 Fim de jogo!</h2>
+    <div class="estrelas-big" id="res-estrelas">★★★★★</div>
+    <p class="pct" id="res-pct"></p>
+    <p id="res-msg" style="margin-top:8px"></p>
+    <button class="btn vermelho" onclick="novoJogo()">🔁 Jogar de novo</button>
+    <a class="btn" href="simulado_portugues_5ano.html">📝 Ir para o Simulado</a>
+  </div>
+</div>
+
+<script>
+const BANCO = [
+  {f:"O adjetivo é a palavra que caracteriza (descreve) o substantivo.",v:true,e:"O adjetivo diz como é o substantivo (casa bonita, dia frio)."},
+  {f:"A locução adjetiva 'de sol' equivale ao adjetivo 'solar'.",v:true,e:"'De sol' = solar. É um grupo de palavras com valor de adjetivo."},
+  {f:"'Brasileiro' é um exemplo de adjetivo pátrio.",v:true,e:"Adjetivo pátrio indica o lugar de origem — brasileiro, carioca, mineiro."},
+  {f:"O adjetivo nunca muda: fica sempre igual em qualquer frase.",v:false,e:"Falso! Ele combina em gênero e número (menino esperto → meninos espertos)."},
+  {f:"Na palavra 'gostosíssimo', o adjetivo está no grau superlativo.",v:true,e:"A terminação -íssimo forma o superlativo (máximo destaque)."},
+  {f:"'Mais alto do que' é uma marca do grau superlativo.",v:false,e:"Falso! 'Mais... do que' é do grau comparativo, não do superlativo."},
+  {f:"O grau comparativo serve para comparar uma característica entre dois seres.",v:true,e:"Isso mesmo: compara um ao outro (mais/menos... do que, tão... quanto)."},
+  {f:"'Tão esperto quanto' indica uma comparação de igualdade.",v:true,e:"'Tão... quanto' mostra que os dois estão no mesmo nível."},
+  {f:"Parônimos são palavras que têm exatamente o mesmo significado.",v:false,e:"Falso! São parecidas na escrita/som, mas com significados DIFERENTES."},
+  {f:"'Comprimento' tem ideia de tamanho e 'cumprimento' de cumprir ou saudar.",v:true,e:"Comprimento = tamanho; cumprimento = cumprir/dar um 'oi'."},
+  {f:"A frase 'O comprimento da sala é de 12 metros' está escrita corretamente.",v:true,e:"Sim! Aqui a ideia é de tamanho — comprimento (com O)."},
+  {f:"O regulamento é um texto que serve para contar histórias de aventura.",v:false,e:"Falso! O regulamento estabelece normas/regras, não conta histórias."},
+  {f:"Usar artigos numerados (Art. 1º, Art. 2º) é uma característica do regulamento.",v:true,e:"Sim! A numeração dos artigos é bem típica desse gênero."},
+  {f:"O regulamento costuma ser escrito na 1ª pessoa, como um diário.",v:false,e:"Falso! O regulamento usa a 3ª pessoa e linguagem formal."},
+  {f:"A locução adjetiva 'de cachorro' corresponde ao adjetivo 'canino'.",v:true,e:"'De cachorro' = canino. (De gato = felino.)"},
+  {f:"O adjetivo pátrio de quem nasce no Rio de Janeiro (cidade) é 'carioca'.",v:true,e:"Isso! Carioca é o gentílico da cidade do Rio de Janeiro."},
+  {f:"'Menos rápido do que' é um comparativo de inferioridade.",v:true,e:"'Menos... do que' mostra inferioridade."},
+  {f:"A terminação -íssimo forma o grau comparativo do adjetivo.",v:false,e:"Falso! -íssimo forma o grau SUPERLATIVO, não o comparativo."},
+  {f:"'Cauda' é o rabo do animal e 'calda' é um molho ou líquido.",v:true,e:"Isso! Cauda (rabo) x calda (molho) — parônimos!"},
+  {f:"O regulamento usa linguagem formal, mas objetiva, para todos entenderem.",v:true,e:"Sim! Formal e objetiva ao mesmo tempo."},
+  {f:"Os adjetivos só podem indicar características positivas.",v:false,e:"Falso! Podem ser positivas (lindo) ou negativas (feio)."},
+  {f:"'Amor de mãe' pode ser dito como 'amor materno'.",v:true,e:"'De mãe' = materno. (De pai = paterno.)"},
+  {f:"Para dar o máximo de destaque a um adjetivo, usamos o grau comparativo.",v:false,e:"Falso! Quem dá o máximo de destaque é o grau SUPERLATIVO."},
+  {f:"O regulamento é de importância coletiva, pois vale para todo um grupo.",v:true,e:"Sim! Serve para uma comunidade inteira seguir as mesmas regras."}
+];
+
+let rodada=[], idx=0, acertos=0;
+
+function embaralha(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function novoJogo(){
+  rodada = embaralha([...BANCO]).slice(0,12);
+  idx=0;acertos=0;
+  document.getElementById('resultado').classList.remove('show');
+  document.getElementById('jogo').style.display='block';
+  mostra();
+}
+
+function mostra(){
+  const item=rodada[idx];
+  document.getElementById('frase').textContent=item.f;
+  document.getElementById('contador').textContent=(idx+1)+" / 12";
+  document.getElementById('pontos').textContent="⭐ "+acertos;
+  document.getElementById('barra').style.width=((idx)/12*100)+"%";
+  const fb=document.getElementById('feedback');fb.className='feedback';fb.textContent='';
+  document.getElementById('prox').style.display='none';
+  document.querySelectorAll('.bt').forEach(b=>b.disabled=false);
+}
+
+function responder(resp){
+  const item=rodada[idx];
+  const fb=document.getElementById('feedback');
+  document.querySelectorAll('.bt').forEach(b=>b.disabled=true);
+  const certo = (resp===item.v);
+  if(certo){acertos++;fb.classList.add('ok');fb.innerHTML="✅ Acertou! "+item.e;}
+  else{fb.classList.add('nao');fb.innerHTML="❌ Não foi dessa vez. A frase é <b>"+(item.v?"VERDADEIRA":"FALSA")+"</b>. "+item.e;}
+  document.getElementById('pontos').textContent="⭐ "+acertos;
+  document.getElementById('prox').style.display='inline-block';
+  document.getElementById('prox').textContent = (idx===11)?"Ver resultado 🏆":"Próxima ➜";
+}
+
+function proxima(){
+  idx++;
+  if(idx>=12){fim();}else{mostra();}
+}
+
+function fim(){
+  document.getElementById('jogo').style.display='none';
+  const r=document.getElementById('resultado');
+  r.classList.add('show');
+  const pct=Math.round(acertos/12*100);
+  const nEst=Math.round(acertos/12*5);
+  document.getElementById('res-estrelas').textContent="★".repeat(nEst)+"☆".repeat(5-nEst);
+  document.getElementById('res-pct').textContent="Você acertou "+acertos+" de 12 ("+pct+"%)";
+  let msg;
+  if(pct>=90){msg="Uau! Você é craque nas regras do jogo! 🏆🦉";}
+  else if(pct>=60){msg="Muito bem! Só falta pouco para gabaritar! 💪";}
+  else{msg="Bom treino! Dá uma revisada no Resumo e jogue de novo. 🦉";}
+  document.getElementById('res-msg').textContent=msg;
+  r.scrollIntoView({behavior:'smooth'});
+}
+
+novoJogo();
+</script>
+</body>
+</html>

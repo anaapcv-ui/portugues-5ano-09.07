@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resumo Final — Unidade 5: As Regras do Jogo</title>
+<style>
+  :root{--vermelho:#e63946;--teal:#2a9d8f;--amarelo:#ffd166;--azul:#457b9d;--creme:#fff8f0;--escuro:#1d3557;--verde:#43aa8b;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Trebuchet MS','Segoe UI',sans-serif;background:var(--creme);color:var(--escuro);line-height:1.6;padding:16px;}
+  .wrap{max-width:820px;margin:0 auto;}
+  a.voltar{display:inline-block;text-decoration:none;color:var(--azul);font-weight:bold;margin-bottom:10px;}
+  header{background:linear-gradient(135deg,var(--teal),var(--verde));color:#fff;border-radius:22px;padding:24px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.12);}
+  header .m{font-size:2.8em;}
+  header h1{font-size:1.5em;margin-top:4px;}
+  h2.sec{font-size:1.3em;color:var(--vermelho);margin:26px 0 12px;display:flex;gap:8px;align-items:center;}
+  /* TRILHA */
+  .trilha{position:relative;padding-left:34px;}
+  .trilha::before{content:"";position:absolute;left:14px;top:6px;bottom:6px;width:5px;background:var(--amarelo);border-radius:5px;}
+  .etapa{position:relative;background:#fff;border-radius:16px;padding:14px 18px;margin-bottom:14px;box-shadow:0 4px 12px rgba(0,0,0,.07);}
+  .etapa::before{content:attr(data-n);position:absolute;left:-34px;top:14px;width:30px;height:30px;background:var(--teal);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;box-shadow:0 0 0 4px var(--creme);}
+  .etapa:nth-child(2)::before{background:var(--azul);}
+  .etapa:nth-child(3)::before{background:var(--vermelho);}
+  .etapa:nth-child(4)::before{background:var(--verde);}
+  .etapa h3{color:var(--escuro);margin-bottom:4px;}
+  /* GRADE PALAVRAS */
+  .grade{display:grid;grid-template-columns:1fr;gap:10px;}
+  @media(min-width:560px){.grade{grid-template-columns:1fr 1fr;}}
+  .palavra{background:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 3px 10px rgba(0,0,0,.06);border-left:6px solid var(--amarelo);}
+  .palavra b{color:var(--vermelho);display:block;margin-bottom:2px;}
+  /* DICAS */
+  .dicas{background:linear-gradient(135deg,#fff3d6,#ffe9b8);border:3px dashed var(--vermelho);border-radius:18px;padding:16px 20px;}
+  .dicas li{margin:8px 0;list-style:none;padding-left:26px;position:relative;}
+  .dicas li::before{content:"📌";position:absolute;left:0;}
+  /* MINI QUIZ */
+  .flash{background:#eef6f9;border-radius:16px;padding:8px 14px;margin:10px 0;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.05);transition:.15s;}
+  .flash:hover{transform:translateY(-2px);}
+  .flash .q{font-weight:bold;padding:10px 0;display:flex;justify-content:space-between;gap:8px;}
+  .flash .q span.seta{color:var(--azul);}
+  .flash .r{max-height:0;overflow:hidden;transition:max-height .35s;color:#1b6b46;font-weight:bold;}
+  .flash.aberto .r{max-height:200px;padding-bottom:12px;}
+  .flash.aberto .q span.seta{transform:rotate(90deg);}
+  /* BOTAO JOGO */
+  .cta{text-align:center;margin:30px 0;}
+  .btn-jogo{display:inline-block;background:var(--vermelho);color:#fff;text-decoration:none;font-size:1.25em;font-weight:bold;padding:18px 32px;border-radius:40px;box-shadow:0 6px 0 #b02a37;animation:pulsa 1.6s infinite;}
+  .btn-jogo:hover{transform:translateY(2px);box-shadow:0 4px 0 #b02a37;}
+  @keyframes pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  .prox{text-align:center;margin-top:10px;}
+  .prox a{color:var(--azul);font-weight:bold;text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="voltar" href="index.html">⬅ Voltar ao início</a>
+  <header>
+    <div class="m">🦉📚</div>
+    <h1>Resumo Final — As Regras do Jogo</h1>
+    <p>Tudo o que você precisa lembrar, bem rapidinho!</p>
+  </header>
+
+  <h2 class="sec">🧭 A trilha da Unidade 5</h2>
+  <div class="trilha">
+    <div class="etapa" data-n="1">
+      <h3>🏷️ Adjetivos e companhia</h3>
+      <p>Adjetivo descreve o substantivo e combina em gênero e número. <b>Locução adjetiva</b> = grupo de palavras que vale por um adjetivo (de sol = solar). <b>Adjetivo pátrio</b> = lugar de origem (brasileiro, carioca).</p>
+    </div>
+    <div class="etapa" data-n="2">
+      <h3>📊 Graus do adjetivo</h3>
+      <p><b>Comparativo</b> compara 2 seres (mais/menos... do que, tão... quanto). <b>Superlativo</b> dá destaque (muito, -íssimo, o mais).</p>
+    </div>
+    <div class="etapa" data-n="3">
+      <h3>🔤 Parônimos</h3>
+      <p>Palavras parecidas, sentidos diferentes. <b>Comprimento</b> = tamanho; <b>cumprimento</b> = cumprir/saudar.</p>
+    </div>
+    <div class="etapa" data-n="4">
+      <h3>📜 Regulamento</h3>
+      <p>Texto que estabelece regras. 3ª pessoa, linguagem formal e objetiva, artigos numerados, importância coletiva.</p>
+    </div>
+  </div>
+
+  <h2 class="sec">📖 Grade de palavras importantes</h2>
+  <div class="grade">
+    <div class="palavra"><b>Adjetivo</b>Palavra que caracteriza (descreve) o substantivo. Ex.: casa <i>bonita</i>.</div>
+    <div class="palavra"><b>Locução adjetiva</b>Grupo de palavras com valor de adjetivo. Ex.: amor <i>de mãe</i> = <i>materno</i>.</div>
+    <div class="palavra"><b>Adjetivo pátrio</b>Indica lugar de origem. Ex.: <i>brasileiro, mineiro, carioca</i>.</div>
+    <div class="palavra"><b>Grau comparativo</b>Compara dois seres: <i>mais/menos... do que, tão... quanto</i>.</div>
+    <div class="palavra"><b>Grau superlativo</b>Dá o máximo destaque: <i>muito, -íssimo, o(a) mais</i>.</div>
+    <div class="palavra"><b>Parônimos</b>Palavras parecidas na escrita/som, mas com significados diferentes.</div>
+    <div class="palavra"><b>Comprimento</b>Ideia de <i>tamanho</i>, extensão. Ex.: o comprimento da corda.</div>
+    <div class="palavra"><b>Cumprimento</b>Cumprir uma tarefa/lei <i>ou</i> saudar (dar um “oi”).</div>
+    <div class="palavra"><b>Regulamento</b>Texto que estabelece normas para a boa convivência.</div>
+    <div class="palavra"><b>Artigo (Art.)</b>Cada parágrafo numerado de um regulamento formal.</div>
+  </div>
+
+  <h2 class="sec">📌 Dicas de ouro para a prova</h2>
+  <ul class="dicas">
+    <li>O adjetivo <b>sempre</b> combina com o substantivo em gênero e número (menino esperto → meninos espertos).</li>
+    <li>Terminação <b>-íssimo</b> = superlativo (belíssimo, altíssimo, fortíssimo).</li>
+    <li><b>“do que”</b> ou <b>“quanto”</b> na frase? É comparativo!</li>
+    <li>Truque: <b>CU</b>mprimento serve para <b>CU</b>mprir e <b>CU</b>mprimentar. Comprimento é de tamanho (com “O”).</li>
+    <li>Regulamento tem: 3ª pessoa + linguagem formal e objetiva + verbos + artigos numerados.</li>
+    <li>De sol=<b>solar</b>, de pai=<b>paterno</b>, de mãe=<b>materno</b>, de cachorro=<b>canino</b>, de boi/vaca=<b>bovino</b>, de porco=<b>suíno</b>, da cidade=<b>urbano</b>.</li>
+  </ul>
+
+  <h2 class="sec">⚡ Mini-quiz relâmpago</h2>
+  <p>Clique na pergunta para ver a resposta. Tente responder na cabeça antes! 🧠</p>
+  <div id="flashes">
+    <div class="flash"><div class="q">O que é adjetivo pátrio? <span class="seta">➜</span></div><div class="r">É o adjetivo que indica o lugar de origem (brasileiro, carioca, mineiro).</div></div>
+    <div class="flash"><div class="q">“Rápido” no superlativo com -íssimo fica como? <span class="seta">➜</span></div><div class="r">Rapidíssimo!</div></div>
+    <div class="flash"><div class="q">Qual grau usa “mais... do que”? <span class="seta">➜</span></div><div class="r">O grau comparativo (de superioridade).</div></div>
+    <div class="flash"><div class="q">Comprimento ou cumprimento para “tamanho da mesa”? <span class="seta">➜</span></div><div class="r">Comprimento (com O) — ideia de tamanho.</div></div>
+    <div class="flash"><div class="q">A locução adjetiva “casa de campo” vira qual adjetivo? <span class="seta">➜</span></div><div class="r">Campestre.</div></div>
+    <div class="flash"><div class="q">Cite 2 características do regulamento. <span class="seta">➜</span></div><div class="r">3ª pessoa, linguagem formal e objetiva, artigos numerados, importância coletiva (bastam duas).</div></div>
+    <div class="flash"><div class="q">“Tão alto quanto” mostra que grau/tipo de comparação? <span class="seta">➜</span></div><div class="r">Comparativo de igualdade.</div></div>
+    <div class="flash"><div class="q">Cauda ou calda para o rabo do gato? <span class="seta">➜</span></div><div class="r">Cauda (com U). Calda é molho/líquido.</div></div>
+  </div>
+
+  <div class="cta">
+    <a class="btn-jogo" href="jogo_vf_portugues_5ano.html">🎲 Quero jogar Verdadeiro ou Falso!</a>
+  </div>
+  <div class="prox">Depois vá para o <a href="simulado_portugues_5ano.html">📝 Simulado ➜</a></div>
+</div>
+
+<script>
+  document.querySelectorAll('.flash').forEach(f=>{
+    f.addEventListener('click',()=>f.classList.toggle('aberto'));
+  });
+</script>
+</body>
+</html>
